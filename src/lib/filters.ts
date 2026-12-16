@@ -1,5 +1,5 @@
 import { CATEGORIES, categoryById, groupOf } from "./catalog";
-import type { Product } from "./types";
+import type { CategoryId, Product } from "./types";
 
 export interface Filters {
   q: string;
@@ -8,7 +8,6 @@ export interface Filters {
   brands: string[];
   min?: number;
   max?: number;
-  rating: number;
   inStock: boolean;
   sale: boolean;
   specs: Record<string, string[]>;
@@ -30,7 +29,6 @@ export function parseFilters(sp: URLSearchParams): Filters {
     brands: list(sp.get("brand")),
     min: num(sp.get("min")),
     max: num(sp.get("max")),
-    rating: num(sp.get("rating")) ?? 0,
     inStock: sp.get("stock") === "1",
     sale: sp.get("sale") === "1",
     specs,
@@ -44,14 +42,34 @@ export function activeCategory(f: Filters) {
   return undefined;
 }
 
-type Facet = "group" | "cat" | "brand" | "price" | "rating" | `spec:${string}`;
+/** Words shoppers type that appear in neither the category name nor the product data. */
+const ALIASES: Record<CategoryId, string> = {
+  cpu: "cpu processor chip",
+  gpu: "gpu graphics video card vga",
+  motherboard: "motherboard mainboard mobo",
+  ram: "ram memory dimm",
+  storage: "storage ssd hdd hard drive disk",
+  psu: "psu power supply",
+  case: "case chassis tower",
+  cooling: "cooler fan heatsink aio",
+  "gaming-pc": "prebuilt gaming pc computer desktop",
+  workstation: "prebuilt workstation pc computer desktop",
+  "office-pc": "prebuilt office pc computer desktop",
+  monitor: "monitor screen display",
+  keyboard: "keyboard",
+  mouse: "mouse",
+  headset: "headset headphone earphone",
+  webcam: "webcam camera",
+};
+
+type Facet = "group" | "cat" | "brand" | "price" | `spec:${string}`;
 
 /** Apply all filters except the one named in `skip` (used for facet counts). */
 export function applyFilters(products: Product[], f: Filters, skip?: Facet) {
-  const words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = f.q.toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
   return products.filter((p) => {
     if (words.length) {
-      const hay = `${p.name} ${p.brand} ${categoryById(p.category)?.name} ${Object.values(p.specs).join(" ")}`.toLowerCase();
+      const hay = `${p.name} ${p.brand} ${categoryById(p.category)?.name} ${Object.values(p.specs).join(" ")} ${ALIASES[p.category]}`.toLowerCase();
       if (!words.every((w) => hay.includes(w))) return false;
     }
     if (skip !== "group" && f.groups.length && !f.groups.includes(groupOf(p.category))) return false;
@@ -61,7 +79,6 @@ export function applyFilters(products: Product[], f: Filters, skip?: Facet) {
       if (f.min !== undefined && p.price < f.min) return false;
       if (f.max !== undefined && p.price > f.max) return false;
     }
-    if (skip !== "rating" && f.rating && p.rating < f.rating) return false;
     if (f.inStock && p.stock === 0) return false;
     if (f.sale && !p.oldPrice) return false;
     for (const [key, vals] of Object.entries(f.specs)) {
@@ -90,8 +107,6 @@ export const SORTS: [string, string][] = [
   ["featured", "Featured"],
   ["price-asc", "Price: low to high"],
   ["price-desc", "Price: high to low"],
-  ["rating", "Top rated"],
-  ["popular", "Most reviewed"],
   ["newest", "Newest"],
   ["discount", "Biggest discount"],
   ["name", "Name A–Z"],
@@ -105,10 +120,6 @@ export function sortProducts(products: Product[], sort: string) {
       return arr.sort((a, b) => a.price - b.price);
     case "price-desc":
       return arr.sort((a, b) => b.price - a.price);
-    case "rating":
-      return arr.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
-    case "popular":
-      return arr.sort((a, b) => b.reviews - a.reviews);
     case "newest":
       return arr.sort((a, b) => b.added.localeCompare(a.added));
     case "discount":
@@ -119,8 +130,7 @@ export function sortProducts(products: Product[], sort: string) {
       return arr.sort(
         (a, b) =>
           Number(!!b.featured) - Number(!!a.featured) ||
-          Number(b.stock > 0) - Number(a.stock > 0) ||
-          b.rating - a.rating,
+          Number(b.stock > 0) - Number(a.stock > 0),
       );
   }
 }

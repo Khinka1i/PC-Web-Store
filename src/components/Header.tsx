@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Form from "next/form";
-import { CATEGORIES, GROUPS, PRODUCTS } from "@/lib/catalog";
+import { CATEGORIES, GROUPS, MAX_DISCOUNT, PRODUCTS } from "@/lib/catalog";
 import { HERO, categoryImage } from "@/lib/images";
 import CartButton from "./CartButton";
 import { ArrowRight, Bolt, Chevron, SearchIcon } from "./Icons";
@@ -27,7 +27,7 @@ export default function Header() {
       <div className="relative z-50 bg-volt text-ink">
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-xs font-semibold sm:text-sm">
           <Bolt className="h-3.5 w-3.5" />
-          Winter Sale is live — up to 15% off GPUs &amp; prebuilt PCs. Free shipping over $99.
+          Winter Sale: up to {MAX_DISCOUNT}% off selected parts, PCs and gear. Free shipping over $99.
           <Link href="/shop?sale=1" className="hidden underline underline-offset-2 sm:inline">
             Shop deals
           </Link>

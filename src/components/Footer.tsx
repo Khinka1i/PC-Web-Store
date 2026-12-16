@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="flex flex-col items-start justify-between gap-6 border-b border-line py-12 md:flex-row md:items-center">
           <div>
             <h3 className="font-display text-2xl font-semibold">Get drops before they sell out.</h3>
-            <p className="mt-1 text-zinc-400">GPU restocks, flash deals and build guides. No spam.</p>
+            <p className="mt-1 text-zinc-400">GPU restocks, deals and build guides. No spam.</p>
           </div>
           <form className="flex w-full max-w-md gap-2">
             <input

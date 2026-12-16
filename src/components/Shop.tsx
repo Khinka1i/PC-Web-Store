@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BRANDS, GROUPS, PRODUCTS, categoryById } from "@/lib/catalog";
+import { BRANDS, CATEGORIES, GROUPS, PRODUCTS, categoryById } from "@/lib/catalog";
 import { HERO, categoryImage } from "@/lib/images";
 import {
   SORTS,
@@ -62,7 +63,6 @@ export default function Shop() {
   const catCounts = countBy(applyFilters(PRODUCTS, f, "cat"), (p) => p.category);
   const brandCounts = countBy(applyFilters(PRODUCTS, f, "brand"), (p) => p.brand);
   const visibleBrands = BRANDS.filter((b) => brandCounts[b] || f.brands.includes(b));
-  const ratingPool = applyFilters(PRODUCTS, f, "rating");
   const priced = applyFilters(PRODUCTS, f, "price").map((p) => p.price);
 
   const specFacets =
@@ -88,7 +88,6 @@ export default function Shop() {
       label: `${f.min !== undefined ? money(f.min) : "$0"} – ${f.max !== undefined ? money(f.max) : "any"}`,
       clear: { min: null, max: null },
     });
-  if (f.rating) chips.push({ label: `${f.rating}★ & up`, clear: { rating: null } });
   if (f.inStock) chips.push({ label: "In stock", clear: { stock: null } });
   if (f.sale) chips.push({ label: "On sale", clear: { sale: null } });
   Object.entries(f.specs).forEach(([k, vals]) =>
@@ -102,7 +101,7 @@ export default function Shop() {
     : group
       ? group.blurb
       : f.sale
-        ? "Limited-time prices on components, PCs and gear."
+        ? "Reduced prices on components, PCs and gear."
         : f.q
           ? "Search results"
           : "Components, prebuilt PCs and accessories.";
@@ -173,25 +172,6 @@ export default function Shop() {
           {visibleBrands.map((b) => (
             <Check key={b} label={b} count={brandCounts[b] ?? 0} checked={f.brands.includes(b)} onChange={() => toggle("brand", f.brands, b)} />
           ))}
-        </div>
-      </Section>
-
-      <Section title="Rating">
-        <div className="flex flex-wrap gap-1.5">
-          {[4.5, 4, 3.5].map((r) => {
-            const active = f.rating === r;
-            return (
-              <button
-                key={r}
-                onClick={() => update({ rating: active ? null : String(r) })}
-                className={`rounded-full border px-3 py-1 text-xs transition ${
-                  active ? "border-amber-300 bg-amber-300 text-ink" : "border-line text-zinc-300 hover:border-line-strong"
-                }`}
-              >
-                ★ {r}+ <span className="opacity-60">({ratingPool.filter((p) => p.rating >= r).length})</span>
-              </button>
-            );
-          })}
         </div>
       </Section>
 
@@ -334,7 +314,25 @@ export default function Shop() {
                 <SearchIcon />
               </span>
               <h3 className="mt-4 font-display text-xl font-semibold">No matches</h3>
-              <p className="mt-1 text-sm text-zinc-400">Try removing a filter or widening your price range.</p>
+              <p className="mt-1 text-sm text-zinc-400">
+                {f.q
+                  ? `Nothing matches “${f.q}” with these filters. Check the spelling, or browse a category.`
+                  : "Try removing a filter or widening your price range."}
+              </p>
+              {f.q && (
+                <ul className="mt-5 flex max-w-xl flex-wrap justify-center gap-2">
+                  {CATEGORIES.map((c) => (
+                    <li key={c.id}>
+                      <Link
+                        href={`/shop?cat=${c.id}`}
+                        className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm text-zinc-200 transition hover:border-volt hover:text-volt"
+                      >
+                        {c.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <button onClick={clearAll} className="btn-volt mt-6 px-6 py-2.5 text-sm">
                 Clear all filters
               </button>

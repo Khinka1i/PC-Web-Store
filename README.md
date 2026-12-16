@@ -5,8 +5,8 @@ A demo online store for PC components, prebuilt PCs and accessories, built with 
 ## Features
 
 - 105 products across 16 categories (CPUs, GPUs, motherboards, RAM, storage, PSUs, cases, cooling, gaming PCs, workstations, office PCs, monitors, keyboards, mice, headsets, webcams)
-- Faceted filtering: search, department, category, brand, price range, rating, in-stock, on-sale, plus spec filters per category (socket, VRAM, capacity, refresh rate, …) with live match counts
-- 8 sort options, grid/list view, filters stored in the URL (shareable)
+- Faceted filtering: search, department, category, brand, price range, in-stock, on-sale, plus spec filters per category (socket, VRAM, capacity, refresh rate, …) with live match counts
+- 6 sort options, grid/list view, filters stored in the URL (shareable)
 - Product pages with photo gallery and full spec table
 - Slide-out cart drawer, cart page and checkout (demo only — no payment is taken)
 - Cart saved in the browser (localStorage)

@@ -107,7 +107,7 @@ export default function CheckoutPage() {
                   <span className="block font-medium">{o.label}</span>
                   <span className="text-xs text-zinc-400">{o.eta}</span>
                 </span>
-                <span className="text-sm">{o.extra ? `+${money(o.extra)}` : <span className="text-volt">Free</span>}</span>
+                <span className="text-sm">{cart.shipping + o.extra ? money(cart.shipping + o.extra) : <span className="text-volt">Free</span>}</span>
               </Choice>
             ))}
           </Fieldset>

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { GROUPS, PRODUCTS, categoryById, productBySlug } from "@/lib/catalog";
 import { discountPct, money } from "@/lib/format";
-import Stars from "@/components/Stars";
 import ProductCard from "@/components/ProductCard";
 import BuyBox from "@/components/BuyBox";
 import Gallery from "@/components/Gallery";
@@ -58,9 +57,6 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
             <span className="text-zinc-400">{cat.name}</span>
           </div>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight">{p.name}</h1>
-          <div className="mt-3">
-            <Stars rating={p.rating} reviews={p.reviews} size="md" />
-          </div>
 
           <div className="card mt-6 p-6">
             <div className="flex flex-wrap items-baseline gap-3">
@@ -74,7 +70,6 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                 </>
               )}
             </div>
-            <div className="mt-1 text-sm text-zinc-500">or {money(p.price / 12)}/mo for 12 months</div>
 
             <div
               className={`mt-5 flex items-center gap-2 text-sm font-medium ${

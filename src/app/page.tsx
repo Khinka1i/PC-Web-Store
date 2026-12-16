@@ -1,14 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
-import { BRANDS, CATEGORIES, PRODUCTS, productBySlug } from "@/lib/catalog";
+import { BRANDS, CATEGORIES, MAX_DISCOUNT, PRODUCTS, productBySlug } from "@/lib/catalog";
 import { HERO, categoryImage } from "@/lib/images";
 import { discountPct, money } from "@/lib/format";
 import ProductCard from "@/components/ProductCard";
 import ProductTabs from "@/components/ProductTabs";
-import Countdown from "@/components/Countdown";
 import AddToCartButton from "@/components/AddToCartButton";
-import Stars from "@/components/Stars";
-import { ArrowRight, Check, Return, Shield, Truck, Wrench } from "@/components/Icons";
+import { ArrowRight, Return, Shield, Truck, Wrench } from "@/components/Icons";
 
 const inStock = PRODUCTS.filter((p) => p.stock > 0);
 
@@ -17,12 +15,11 @@ export default function Home() {
     .filter((p) => p.oldPrice)
     .sort((a, b) => discountPct(b.price, b.oldPrice) - discountPct(a.price, a.oldPrice))
     .slice(0, 4);
-  const dealOfDay = deals[0];
+  const topDeal = deals[0];
   const flagship = productBySlug("apex-pro-rtx-5080-gaming-pc")!;
 
   const tabs = [
-    { label: "Trending", products: inStock.filter((p) => p.featured).slice(0, 8) },
-    { label: "Top rated", products: [...inStock].sort((a, b) => b.rating - a.rating).slice(0, 8) },
+    { label: "Featured", products: inStock.filter((p) => p.featured).slice(0, 8) },
     { label: "New arrivals", products: [...inStock].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 8) },
   ];
 
@@ -61,9 +58,9 @@ export default function Home() {
               </div>
               <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
                 {[
-                  ["100+", "Products in stock"],
+                  [String(inStock.length), "Products in stock"],
                   ["24h", "Stress test per PC"],
-                  ["4.8★", "Average review"],
+                  [String(CATEGORIES.length), "Categories"],
                 ].map(([v, l]) => (
                   <div key={l}>
                     <dt className="font-display text-3xl font-bold">{v}</dt>
@@ -73,28 +70,25 @@ export default function Home() {
               </dl>
             </div>
 
-            {dealOfDay && (
+            {topDeal && (
               <Link
-                href={`/product/${dealOfDay.slug}`}
+                href={`/product/${topDeal.slug}`}
                 className="group hidden rounded-3xl border border-white/10 bg-ink/60 p-3 backdrop-blur-xl transition hover:border-volt/40 lg:block"
               >
                 <div className="flex items-center justify-between px-2 pb-3 pt-1 text-xs">
-                  <span className="font-semibold uppercase tracking-wider text-volt">Deal of the day</span>
-                  <span className="text-zinc-400">
-                    Ends in <Countdown compact />
-                  </span>
+                  <span className="font-semibold uppercase tracking-wider text-volt">Top deal</span>
                 </div>
                 <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-                  <Image src={dealOfDay.images[0]} alt={dealOfDay.name} fill sizes="340px" className="object-cover transition duration-700 group-hover:scale-105" />
+                  <Image src={topDeal.images[0]} alt={topDeal.name} fill sizes="340px" className="object-cover transition duration-700 group-hover:scale-105" />
                   <span className="absolute left-3 top-3 rounded-full bg-volt px-2.5 py-1 text-xs font-bold text-ink">
-                    −{discountPct(dealOfDay.price, dealOfDay.oldPrice)}%
+                    −{discountPct(topDeal.price, topDeal.oldPrice)}%
                   </span>
                 </div>
                 <div className="px-2 pb-1 pt-3">
-                  <div className="line-clamp-1 font-medium">{dealOfDay.name}</div>
+                  <div className="line-clamp-1 font-medium">{topDeal.name}</div>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="font-display text-2xl font-semibold text-volt">{money(dealOfDay.price)}</span>
-                    <span className="text-sm text-zinc-500 line-through">{money(dealOfDay.oldPrice!)}</span>
+                    <span className="font-display text-2xl font-semibold text-volt">{money(topDeal.price)}</span>
+                    <span className="text-sm text-zinc-500 line-through">{money(topDeal.oldPrice!)}</span>
                   </div>
                 </div>
               </Link>
@@ -130,7 +124,7 @@ export default function Home() {
           />
           <BentoTile href="/shop?group=components" image={HERO.components} title="Components" text="CPUs, GPUs, memory & more" className="md:col-span-2" />
           <BentoTile href="/shop?group=accessories" image={HERO.accessories} title="Accessories" text="Monitors, keyboards, audio" />
-          <BentoTile href="/shop?sale=1" image={HERO.build} title="Winter deals" text="Up to 15% off" accent />
+          <BentoTile href="/shop?sale=1" image={HERO.build} title="Winter deals" text={`Up to ${MAX_DISCOUNT}% off`} accent />
         </div>
       </section>
 
@@ -155,12 +149,8 @@ export default function Home() {
           <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-volt/10 blur-3xl" />
           <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-volt">Flash sale</div>
-              <h2 className="mt-2 font-display text-4xl font-bold">Today&apos;s top deals</h2>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-zinc-400">Ends in</span>
-              <Countdown />
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-volt">Winter sale</div>
+              <h2 className="mt-2 font-display text-4xl font-bold">Top deals</h2>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -190,9 +180,6 @@ export default function Home() {
           <div className="p-8 sm:p-12">
             <div className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-400">VoltForge spotlight</div>
             <h2 className="mt-3 font-display text-4xl font-bold">{flagship.name}</h2>
-            <div className="mt-3">
-              <Stars rating={flagship.rating} reviews={flagship.reviews} size="md" />
-            </div>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {Object.entries(flagship.specs)
                 .slice(0, 6)
@@ -238,34 +225,6 @@ export default function Home() {
               </div>
             );
           })}
-        </div>
-      </section>
-
-      {/* ───────── Reviews ───────── */}
-      <section className="mx-auto mt-24 max-w-7xl px-4">
-        <SectionHead eyebrow="Reviews" title="Loved by 40,000+ builders" />
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            ["Ordered the Vector RX 9070 XT build on Monday, gaming on it by Thursday. Cable management is immaculate.", "Jordan M.", "Prebuilt customer"],
-            ["The spec filters are the best I've used — narrowed down AM5 boards with Wi-Fi 7 in about ten seconds.", "Priya K.", "First-time builder"],
-            ["Support helped me pick a PSU for my 5080 and the price beat everywhere else. Will be back for a monitor.", "Sam T.", "Upgrader"],
-          ].map(([q, n, r]) => (
-            <figure key={n} className="card p-7">
-              <div className="text-amber-300">★★★★★</div>
-              <blockquote className="mt-4 text-zinc-200">&ldquo;{q}&rdquo;</blockquote>
-              <figcaption className="mt-6 flex items-center gap-3 text-sm">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-volt to-violet-500 font-bold text-ink">
-                  {n[0]}
-                </span>
-                <span>
-                  <span className="block font-medium">{n}</span>
-                  <span className="flex items-center gap-1 text-xs text-zinc-500">
-                    <Check className="h-3 w-3 text-volt" /> {r}
-                  </span>
-                </span>
-              </figcaption>
-            </figure>
-          ))}
         </div>
       </section>
     </div>

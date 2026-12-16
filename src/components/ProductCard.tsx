@@ -3,7 +3,6 @@ import Image from "next/image";
 import type { Product } from "@/lib/types";
 import { categoryById } from "@/lib/catalog";
 import { discountPct, money } from "@/lib/format";
-import Stars from "./Stars";
 import AddToCartButton from "./AddToCartButton";
 
 export const isNew = (p: Product) => p.added >= "2026-10-15";
@@ -57,9 +56,6 @@ export default function ProductCard({ product: p, layout = "grid" }: { product: 
             {p.brand} · {cat?.name}
           </div>
           <h3 className="mt-1 font-display text-lg font-semibold leading-snug group-hover:text-volt">{p.name}</h3>
-          <div className="mt-1.5">
-            <Stars rating={p.rating} reviews={p.reviews} />
-          </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {Object.entries(p.specs)
               .slice(0, 5)
@@ -92,9 +88,6 @@ export default function ProductCard({ product: p, layout = "grid" }: { product: 
         <h3 className="mt-1.5 line-clamp-2 min-h-[2.75rem] font-medium leading-snug text-zinc-100 transition group-hover:text-white">
           {p.name}
         </h3>
-        <div className="mt-2">
-          <Stars rating={p.rating} reviews={p.reviews} />
-        </div>
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <Price p={p} />
           <AddToCartButton id={p.id} disabled={p.stock === 0} />

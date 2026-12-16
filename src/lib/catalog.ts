@@ -1,4 +1,5 @@
 import type { Category, CategoryId, Group, Product } from "./types";
+import { discountPct } from "./format";
 import { imagesFor } from "./images";
 
 export const GROUPS: { id: Group; name: string; blurb: string }[] = [
@@ -174,7 +175,7 @@ const RAW: Raw[] = [
 const slugify = (s: string) =>
   s.toLowerCase().replace(/["']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// Deterministic pseudo-random so ratings/stock don't change between renders.
+// Deterministic pseudo-random so stock/dates don't change between renders.
 function seeded(n: number) {
   const x = Math.sin(n * 9301 + 49297) * 233280;
   return x - Math.floor(x);
@@ -204,7 +205,6 @@ const perCategory: Partial<Record<CategoryId, number>> = {};
 export const PRODUCTS: Product[] = RAW.map(([category, brand, name, price, specs, extra], i) => {
   const nth = (perCategory[category] = (perCategory[category] ?? -1) + 1);
   const fullName = brand === "VoltForge" ? name : `${brand} ${name}`;
-  const r = seeded(i + 1);
   return {
     id: `p${i + 1}`,
     slug: slugify(fullName),
@@ -212,21 +212,22 @@ export const PRODUCTS: Product[] = RAW.map(([category, brand, name, price, specs
     brand,
     category,
     price,
-    rating: Math.round((3.6 + r * 1.4) * 10) / 10,
-    reviews: Math.floor(seeded(i + 100) * 1800) + 12,
     stock: seeded(i + 200) < 0.12 ? 0 : Math.floor(seeded(i + 300) * 40) + 1,
     added: new Date(Date.UTC(2026, 0, 1) + Math.floor(seeded(i + 400) * 340) * 86400000)
       .toISOString()
       .slice(0, 10),
     description: DESCRIPTIONS[category] ?? "",
     specs,
-    images: imagesFor(category, nth),
+    images: imagesFor(category, fullName, nth),
     ...extra,
   };
 });
 
 export const productBySlug = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
 export const productById = (id: string) => PRODUCTS.find((p) => p.id === id);
+
+/** Biggest discount on any product you can buy right now, in percent. */
+export const MAX_DISCOUNT = Math.max(...PRODUCTS.filter((p) => p.stock > 0).map((p) => discountPct(p.price, p.oldPrice)));
 
 export const BRANDS = [...new Set(PRODUCTS.map((p) => p.brand))].sort();
 export const MAX_PRICE = Math.max(...PRODUCTS.map((p) => p.price));

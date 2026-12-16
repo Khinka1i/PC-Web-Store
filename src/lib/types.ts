@@ -34,8 +34,6 @@ export interface Product {
   category: CategoryId;
   price: number;
   oldPrice?: number;
-  rating: number;
-  reviews: number;
   stock: number;
   featured?: boolean;
   added: string; // ISO date, used for "newest" sort
