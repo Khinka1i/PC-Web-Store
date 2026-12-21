@@ -1,27 +1,26 @@
 import Link from "next/link";
 import Image from "next/image";
-import { BRANDS, CATEGORIES, MAX_DISCOUNT, PRODUCTS, productBySlug } from "@/lib/catalog";
+import { CATEGORIES } from "@/lib/catalog";
+import { getProducts } from "@/lib/products";
 import { HERO, categoryImage } from "@/lib/images";
 import { discountPct, money } from "@/lib/format";
 import ProductCard from "@/components/ProductCard";
-import ProductTabs from "@/components/ProductTabs";
 import AddToCartButton from "@/components/AddToCartButton";
 import { ArrowRight, Return, Shield, Truck, Wrench } from "@/components/Icons";
 
-const inStock = PRODUCTS.filter((p) => p.stock > 0);
-
-export default function Home() {
+export default async function Home() {
+  const products = await getProducts();
+  const inStock = products.filter((p) => p.stock > 0);
+  const brands = [...new Set(products.map((p) => p.brand))].sort();
   const deals = inStock
     .filter((p) => p.oldPrice)
     .sort((a, b) => discountPct(b.price, b.oldPrice) - discountPct(a.price, a.oldPrice))
     .slice(0, 4);
   const topDeal = deals[0];
-  const flagship = productBySlug("apex-pro-rtx-5080-gaming-pc")!;
+  const flagship = products.find((p) => p.slug === "apex-pro-rtx-5080-gaming-pc");
+  const maxDiscount = deals[0] ? discountPct(deals[0].price, deals[0].oldPrice) : 0;
 
-  const tabs = [
-    { label: "Featured", products: inStock.filter((p) => p.featured).slice(0, 8) },
-    { label: "New arrivals", products: [...inStock].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 8) },
-  ];
+  const featured = inStock.filter((p) => p.featured).slice(0, 8);
 
   return (
     <div className="overflow-x-clip">
@@ -101,7 +100,7 @@ export default function Home() {
       <section className="mt-10 border-y border-line py-5">
         <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]">
           <div className="flex w-max animate-marquee gap-14 pr-14">
-            {[...BRANDS, ...BRANDS].map((b, i) => (
+            {[...brands, ...brands].map((b, i) => (
               <span key={i} className="font-display text-xl font-semibold whitespace-nowrap text-zinc-600 transition hover:text-zinc-300">
                 {b}
               </span>
@@ -124,7 +123,11 @@ export default function Home() {
           />
           <BentoTile href="/shop?group=components" image={HERO.components} title="Components" text="CPUs, GPUs, memory & more" className="md:col-span-2" />
           <BentoTile href="/shop?group=accessories" image={HERO.accessories} title="Accessories" text="Monitors, keyboards, audio" />
-          <BentoTile href="/shop?sale=1" image={HERO.build} title="Winter deals" text={`Up to ${MAX_DISCOUNT}% off`} accent />
+          {maxDiscount > 0 ? (
+            <BentoTile href="/shop?sale=1" image={HERO.build} title="Deals" text={`Up to ${maxDiscount}% off`} accent />
+          ) : (
+            <BentoTile href="/shop?group=prebuilt" image={HERO.build} title="Gaming PCs" text="Built and tested for you" accent />
+          )}
         </div>
       </section>
 
@@ -144,65 +147,73 @@ export default function Home() {
       </section>
 
       {/* ───────── Deals ───────── */}
-      <section className="mx-auto mt-20 max-w-7xl px-4">
-        <div className="card relative overflow-hidden p-6 sm:p-8">
-          <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-volt/10 blur-3xl" />
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-volt">Winter sale</div>
-              <h2 className="mt-2 font-display text-4xl font-bold">Top deals</h2>
+      {deals.length > 0 && (
+        <section className="mx-auto mt-20 max-w-7xl px-4">
+          <div className="card relative overflow-hidden p-6 sm:p-8">
+            <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-volt/10 blur-3xl" />
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-[0.2em] text-volt">Winter sale</div>
+                <h2 className="mt-2 font-display text-4xl font-bold">Top deals</h2>
+              </div>
             </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {deals.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+            <Link href="/shop?sale=1&sort=discount" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-volt hover:underline">
+              See all deals <ArrowRight />
+            </Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {deals.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-          <Link href="/shop?sale=1&sort=discount" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-volt hover:underline">
-            See all deals <ArrowRight />
-          </Link>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* ───────── Tabs ───────── */}
+      {/* ───────── Featured ───────── */}
       <section className="mx-auto mt-20 max-w-7xl px-4">
         <SectionHead eyebrow="Featured" title="Picked by our builders" href="/shop" link="Browse all" />
-        <ProductTabs tabs={tabs} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {featured.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
       </section>
 
       {/* ───────── Flagship spotlight ───────── */}
-      <section className="mx-auto mt-24 max-w-7xl px-4">
-        <div className="grid overflow-hidden rounded-[2rem] border border-line bg-panel lg:grid-cols-2">
-          <div className="relative min-h-80">
-            <Image src={flagship.images[0]} alt={flagship.name} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent to-panel/90 max-lg:bg-gradient-to-t" />
-          </div>
-          <div className="p-8 sm:p-12">
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-400">VoltForge spotlight</div>
-            <h2 className="mt-3 font-display text-4xl font-bold">{flagship.name}</h2>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-              {Object.entries(flagship.specs)
-                .slice(0, 6)
-                .map(([k, v]) => (
-                  <li key={k} className="rounded-2xl border border-line bg-white/[0.02] px-4 py-3">
-                    <div className="text-xs text-zinc-500">{k}</div>
-                    <div className="font-medium">{v}</div>
-                  </li>
-                ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap items-center gap-5">
-              <div>
-                {flagship.oldPrice && <div className="text-sm text-zinc-500 line-through">{money(flagship.oldPrice)}</div>}
-                <div className="font-display text-4xl font-bold text-volt">{money(flagship.price)}</div>
+      {flagship && (
+        <section className="mx-auto mt-24 max-w-7xl px-4">
+          <div className="grid overflow-hidden rounded-[2rem] border border-line bg-panel lg:grid-cols-2">
+            <div className="relative min-h-80">
+              <Image src={flagship.images[0]} alt={flagship.name} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent to-panel/90 max-lg:bg-gradient-to-t" />
+            </div>
+            <div className="p-8 sm:p-12">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-400">VoltForge spotlight</div>
+              <h2 className="mt-3 font-display text-4xl font-bold">{flagship.name}</h2>
+              <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                {Object.entries(flagship.specs)
+                  .slice(0, 6)
+                  .map(([k, v]) => (
+                    <li key={k} className="rounded-2xl border border-line bg-white/[0.02] px-4 py-3">
+                      <div className="text-xs text-zinc-500">{k}</div>
+                      <div className="font-medium">{v}</div>
+                    </li>
+                  ))}
+              </ul>
+              <div className="mt-8 flex flex-wrap items-center gap-5">
+                <div>
+                  {flagship.oldPrice && <div className="text-sm text-zinc-500 line-through">{money(flagship.oldPrice)}</div>}
+                  <div className="font-display text-4xl font-bold text-volt">{money(flagship.price)}</div>
+                </div>
+                <AddToCartButton id={flagship.id} variant="full" />
+                <Link href={`/product/${flagship.slug}`} className="text-sm text-zinc-300 underline-offset-4 hover:underline">
+                  Full specs
+                </Link>
               </div>
-              <AddToCartButton id={flagship.id} variant="full" />
-              <Link href={`/product/${flagship.slug}`} className="text-sm text-zinc-300 underline-offset-4 hover:underline">
-                Full specs
-              </Link>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ───────── Why us ───────── */}
       <section className="mx-auto mt-24 max-w-7xl px-4">

@@ -1,6 +1,6 @@
 # VoltForge — PC Web Store
 
-A demo online store for PC components, prebuilt PCs and accessories, built with **Next.js 16**, **React 19** and **Tailwind CSS 4**.
+A demo online store for PC components, prebuilt PCs and accessories, built with **Next.js 16**, **React 19**, **Tailwind CSS 4** and **MongoDB**.
 
 ## Features
 
@@ -10,13 +10,21 @@ A demo online store for PC components, prebuilt PCs and accessories, built with 
 - Product pages with photo gallery and full spec table
 - Slide-out cart drawer, cart page and checkout (demo only — no payment is taken)
 - Cart saved in the browser (localStorage)
+- Products stored in MongoDB
+- Accounts: sign up, sign in and sign out with email and password
 
 ## Run locally
 
+1. Copy `.env.example` to `.env.local` and fill in your MongoDB connection string.
+2. Install, load the products into the database (once), and start:
+
 ```bash
 npm install
+npm run db:seed
 npm run dev
 ```
+
+`npm run db:seed` adds missing products and creates the indexes. It never overwrites products that are already in the database, so your edits there are kept. Product changes made in the database show up on the site within an hour (the server caches the catalog).
 
 Then open http://localhost:3000.
 
@@ -24,7 +32,10 @@ Then open http://localhost:3000.
 
 ## Project structure
 
-- `src/lib/catalog.ts` — product data and categories
+- `scripts/seed.mts` — the product catalog loaded into MongoDB
+- `src/lib/catalog.ts` — categories
+- `src/lib/products.ts` — reads products from MongoDB
+- `src/lib/auth.ts`, `src/app/actions.ts` — accounts and sessions
 - `src/lib/images.ts` — product photos (Pexels photo IDs)
 - `src/lib/filters.ts` — filtering and sorting logic
 - `src/components/` — UI components (header, cart drawer, product card, shop filters…)

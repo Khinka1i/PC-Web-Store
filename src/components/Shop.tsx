@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BRANDS, CATEGORIES, GROUPS, PRODUCTS, categoryById } from "@/lib/catalog";
+import { CATEGORIES, GROUPS, categoryById } from "@/lib/catalog";
 import { HERO, categoryImage } from "@/lib/images";
 import {
   SORTS,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/filters";
 import { money } from "@/lib/format";
 import ProductCard from "./ProductCard";
+import { useProducts } from "./ProductsProvider";
 import { Chevron, Close, Grid, List, SearchIcon, Sliders } from "./Icons";
 
 const PAGE = 24;
@@ -29,6 +30,8 @@ const PRICE_PRESETS: [string, number | undefined, number | undefined][] = [
 ];
 
 export default function Shop() {
+  const PRODUCTS = useProducts();
+  const BRANDS = useMemo(() => [...new Set(PRODUCTS.map((p) => p.brand))].sort(), [PRODUCTS]);
   const sp = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -56,7 +59,7 @@ export default function Shop() {
 
   const clearSpecs = () => Object.fromEntries(Object.keys(f.specs).map((k) => [`s_${k}`, null]));
 
-  const results = useMemo(() => sortProducts(applyFilters(PRODUCTS, f), f.sort), [f]);
+  const results = useMemo(() => sortProducts(applyFilters(PRODUCTS, f), f.sort), [PRODUCTS, f]);
   const cat = activeCategory(f);
 
   const groupCounts = countBy(applyFilters(PRODUCTS, f, "group"), (p) => categoryById(p.category)!.group);

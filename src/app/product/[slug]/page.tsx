@@ -1,29 +1,30 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { GROUPS, PRODUCTS, categoryById, productBySlug } from "@/lib/catalog";
+import { GROUPS, categoryById } from "@/lib/catalog";
+import { getProduct, getProducts } from "@/lib/products";
 import { discountPct, money } from "@/lib/format";
 import ProductCard from "@/components/ProductCard";
 import BuyBox from "@/components/BuyBox";
 import Gallery from "@/components/Gallery";
 import { Return, Shield, Truck } from "@/components/Icons";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getProducts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
-  const p = productBySlug((await params).slug);
+  const p = await getProduct((await params).slug);
   return { title: p ? `${p.name} — VoltForge` : "Not found" };
 }
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
-  const p = productBySlug((await params).slug);
+  const p = await getProduct((await params).slug);
   if (!p) notFound();
   const cat = categoryById(p.category)!;
   const group = GROUPS.find((g) => g.id === cat.group)!;
   const off = discountPct(p.price, p.oldPrice);
-  const related = PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id)
+  const related = (await getProducts()).filter((x) => x.category === p.category && x.id !== p.id)
     .sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price))
     .slice(0, 4);
   const highlights = Object.entries(p.specs).slice(0, 4);

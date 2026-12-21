@@ -36,7 +36,7 @@ export interface Product {
   oldPrice?: number;
   stock: number;
   featured?: boolean;
-  added: string; // ISO date, used for "newest" sort
+  added: string; // ISO date the product was added to the database, used for "newest" sort
   description: string;
   specs: Record<string, string>;
   images: string[];

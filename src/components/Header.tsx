@@ -1,9 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import Form from "next/form";
-import { CATEGORIES, GROUPS, MAX_DISCOUNT, PRODUCTS } from "@/lib/catalog";
+import { Suspense } from "react";
+import { CATEGORIES, GROUPS } from "@/lib/catalog";
+import { discountPct } from "@/lib/format";
+import type { Product } from "@/lib/types";
 import { HERO, categoryImage } from "@/lib/images";
 import CartButton from "./CartButton";
+import UserMenu, { SignInLink } from "./UserMenu";
 import { ArrowRight, Bolt, Chevron, SearchIcon } from "./Icons";
 
 const GROUP_IMAGE = { components: HERO.components, prebuilt: HERO.prebuilt, accessories: HERO.accessories };
@@ -21,16 +25,19 @@ export function Logo() {
   );
 }
 
-export default function Header() {
+export default function Header({ products }: { products: Product[] }) {
+  const maxDiscount = Math.max(0, ...products.filter((p) => p.stock > 0).map((p) => discountPct(p.price, p.oldPrice)));
   return (
     <>
       <div className="relative z-50 bg-volt text-ink">
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-xs font-semibold sm:text-sm">
           <Bolt className="h-3.5 w-3.5" />
-          Winter Sale: up to {MAX_DISCOUNT}% off selected parts, PCs and gear. Free shipping over $99.
-          <Link href="/shop?sale=1" className="hidden underline underline-offset-2 sm:inline">
-            Shop deals
-          </Link>
+          {maxDiscount > 0 ? `Sale: up to ${maxDiscount}% off selected products. ` : ""}Free shipping on orders over $99.
+          {maxDiscount > 0 && (
+            <Link href="/shop?sale=1" className="hidden underline underline-offset-2 sm:inline">
+              Shop deals
+            </Link>
+          )}
         </div>
       </div>
       <header className="sticky top-0 z-40 border-b border-line bg-ink/75 backdrop-blur-xl">
@@ -62,7 +69,7 @@ export default function Header() {
                           <span>
                             <span className="block font-medium text-white">{c.name}</span>
                             <span className="text-xs text-zinc-500">
-                              {PRODUCTS.filter((p) => p.category === c.id).length} products
+                              {products.filter((p) => p.category === c.id).length} products
                             </span>
                           </span>
                         </Link>
@@ -82,20 +89,25 @@ export default function Header() {
                 </div>
               </div>
             ))}
-            <Link href="/shop?sale=1" className="rounded-full px-3.5 py-2 font-medium text-volt hover:bg-volt/10">
-              Deals
-            </Link>
+            {maxDiscount > 0 && (
+              <Link href="/shop?sale=1" className="rounded-full px-3.5 py-2 font-medium text-volt hover:bg-volt/10">
+                Deals
+              </Link>
+            )}
           </nav>
 
           <Form action="/shop" className="relative ml-auto hidden flex-1 md:block lg:max-w-xs">
             <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <input
               name="q"
-              placeholder="Search 100+ products…"
+              placeholder="Search products…"
               className="w-full rounded-full border border-line bg-white/[0.04] py-2.5 pl-10 pr-4 text-sm outline-none transition placeholder:text-zinc-500 focus:border-volt/50 focus:bg-white/[0.06]"
             />
           </Form>
-          <div className="ml-auto md:ml-0">
+          <div className="ml-auto flex items-center gap-2 md:ml-0">
+            <Suspense fallback={<SignInLink />}>
+              <UserMenu />
+            </Suspense>
             <CartButton />
           </div>
         </div>
@@ -110,9 +122,11 @@ export default function Header() {
               {g.name}
             </Link>
           ))}
-          <Link href="/shop?sale=1" className="whitespace-nowrap rounded-full border border-volt/40 px-3 py-1.5 text-volt">
-            Deals
-          </Link>
+          {maxDiscount > 0 && (
+            <Link href="/shop?sale=1" className="whitespace-nowrap rounded-full border border-volt/40 px-3 py-1.5 text-volt">
+              Deals
+            </Link>
+          )}
         </div>
       </header>
     </>

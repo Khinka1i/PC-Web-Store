@@ -24,7 +24,7 @@ export default function BuyBox({ id, stock }: { id: string; stock: number }) {
       <button
         disabled={stock === 0}
         onClick={() => {
-          addToCart(id, qty);
+          addToCart(id, qty, stock);
           router.push("/checkout");
         }}
         className="btn-ghost w-full px-7 py-3.5 disabled:opacity-40"

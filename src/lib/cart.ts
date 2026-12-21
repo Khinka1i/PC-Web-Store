@@ -1,8 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { productById } from "./catalog";
 import type { Product } from "./types";
+import { useProducts } from "@/components/ProductsProvider";
 
 export interface CartLine {
   id: string;
@@ -46,10 +46,9 @@ function subscribe(cb: () => void) {
   };
 }
 
-export function addToCart(id: string, qty = 1) {
+/** `max` is the product's stock: the cart never holds more than that. */
+export function addToCart(id: string, qty: number, max: number) {
   const cur = read();
-  const p = productById(id);
-  const max = p?.stock ?? 99;
   const existing = cur.find((l) => l.id === id);
   write(
     existing
@@ -58,9 +57,8 @@ export function addToCart(id: string, qty = 1) {
   );
 }
 
-export function setQty(id: string, qty: number) {
+export function setQty(id: string, qty: number, max: number) {
   if (qty <= 0) return removeFromCart(id);
-  const max = productById(id)?.stock ?? 99;
   write(read().map((l) => (l.id === id ? { ...l, qty: Math.min(max, qty) } : l)));
 }
 
@@ -77,9 +75,10 @@ export interface CartItem extends CartLine {
 }
 
 export function useCart() {
+  const products = useProducts();
   const raw = useSyncExternalStore(subscribe, read, () => EMPTY);
   const items: CartItem[] = raw
-    .map((l) => ({ ...l, product: productById(l.id)! }))
+    .map((l) => ({ ...l, product: products.find((p) => p.id === l.id)! }))
     .filter((l) => l.product);
   const count = items.reduce((n, l) => n + l.qty, 0);
   const subtotal = items.reduce((n, l) => n + l.qty * l.product.price, 0);

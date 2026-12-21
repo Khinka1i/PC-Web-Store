@@ -52,11 +52,11 @@ export default function CartPage() {
                 </div>
                 <div className="mt-auto flex items-center justify-between pt-3">
                   <div className="flex items-center rounded-full border border-line">
-                    <button className="px-3 py-1 text-zinc-400 hover:text-white" onClick={() => setQty(id, qty - 1)}>
+                    <button className="px-3 py-1 text-zinc-400 hover:text-white" onClick={() => setQty(id, qty - 1, p.stock)}>
                       −
                     </button>
                     <span className="w-6 text-center text-sm tabular-nums">{qty}</span>
-                    <button className="px-3 py-1 text-zinc-400 hover:text-white disabled:opacity-30" disabled={qty >= p.stock} onClick={() => setQty(id, qty + 1)}>
+                    <button className="px-3 py-1 text-zinc-400 hover:text-white disabled:opacity-30" disabled={qty >= p.stock} onClick={() => setQty(id, qty + 1, p.stock)}>
                       +
                     </button>
                   </div>

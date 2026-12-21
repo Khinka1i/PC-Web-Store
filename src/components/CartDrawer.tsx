@@ -94,14 +94,14 @@ export default function CartDrawer() {
                     </Link>
                     <div className="mt-auto flex items-center justify-between pt-2">
                       <div className="flex items-center rounded-full border border-line text-sm">
-                        <button className="px-2.5 py-0.5 text-zinc-400 hover:text-white" onClick={() => setQty(id, qty - 1)}>
+                        <button className="px-2.5 py-0.5 text-zinc-400 hover:text-white" onClick={() => setQty(id, qty - 1, p.stock)}>
                           −
                         </button>
                         <span className="w-5 text-center">{qty}</span>
                         <button
                           className="px-2.5 py-0.5 text-zinc-400 hover:text-white disabled:opacity-30"
                           disabled={qty >= p.stock}
-                          onClick={() => setQty(id, qty + 1)}
+                          onClick={() => setQty(id, qty + 1, p.stock)}
                         >
                           +
                         </button>

@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
+import ProductsProvider from "@/components/ProductsProvider";
+import { getProducts } from "@/lib/products";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -14,14 +16,17 @@ export const metadata: Metadata = {
   description: "Shop CPUs, graphics cards, prebuilt gaming PCs, monitors and more.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const products = await getProducts();
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col text-zinc-100">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <CartDrawer />
+        <ProductsProvider products={products}>
+          <Header products={products} />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <CartDrawer />
+        </ProductsProvider>
       </body>
     </html>
   );

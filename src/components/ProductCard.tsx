@@ -5,15 +5,12 @@ import { categoryById } from "@/lib/catalog";
 import { discountPct, money } from "@/lib/format";
 import AddToCartButton from "./AddToCartButton";
 
-export const isNew = (p: Product) => p.added >= "2026-10-15";
-
 export default function ProductCard({ product: p, layout = "grid" }: { product: Product; layout?: "grid" | "list" }) {
   const off = discountPct(p.price, p.oldPrice);
   const cat = categoryById(p.category);
   const badges = (
     <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
       {off > 0 && <span className="rounded-full bg-volt px-2.5 py-1 text-[11px] font-bold text-ink">−{off}%</span>}
-      {isNew(p) && <span className="rounded-full bg-violet-500 px-2.5 py-1 text-[11px] font-bold text-white">NEW</span>}
       {p.stock === 0 && (
         <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 backdrop-blur">Sold out</span>
       )}

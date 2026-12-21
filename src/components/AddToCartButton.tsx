@@ -3,6 +3,7 @@
 import { addToCart } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/ui";
 import { BagIcon } from "./Icons";
+import { useProducts } from "./ProductsProvider";
 
 export default function AddToCartButton({
   id,
@@ -17,10 +18,11 @@ export default function AddToCartButton({
   variant?: "icon" | "full";
   className?: string;
 }) {
+  const stock = useProducts().find((p) => p.id === id)?.stock ?? 0;
   const onClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(id, qty);
+    addToCart(id, qty, stock);
     openCartDrawer(id);
   };
   if (variant === "icon") {
