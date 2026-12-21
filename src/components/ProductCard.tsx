@@ -49,7 +49,7 @@ export default function ProductCard({ product: p, layout = "grid" }: { product: 
           {badges}
         </div>
         <div className="flex flex-1 flex-col py-2 pr-2">
-          <div className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+          <div className="text-xs font-medium uppercase tracking-wider text-zinc-400">
             {p.brand} · {cat?.name}
           </div>
           <h3 className="mt-1 font-display text-lg font-semibold leading-snug group-hover:text-volt">{p.name}</h3>
@@ -58,7 +58,7 @@ export default function ProductCard({ product: p, layout = "grid" }: { product: 
               .slice(0, 5)
               .map(([k, v]) => (
                 <span key={k} className="rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs text-zinc-300">
-                  <span className="text-zinc-500">{k}</span> {v}
+                  <span className="text-zinc-400">{k}</span> {v}
                 </span>
               ))}
           </div>
@@ -72,15 +72,15 @@ export default function ProductCard({ product: p, layout = "grid" }: { product: 
   }
 
   return (
-    <Link href={`/product/${p.slug}`} className="card group flex flex-col overflow-hidden p-2 transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)]">
+    <Link href={`/product/${p.slug}`} className="card group flex w-full flex-col overflow-hidden p-2 transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)]">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[0.9rem] bg-panel-2">
         {images}
         {badges}
       </div>
       <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-3.5">
-        <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+        <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
           <span>{p.brand}</span>
-          <span>{cat?.name}</span>
+          <span className="truncate">{cat?.name}</span>
         </div>
         <h3 className="mt-1.5 line-clamp-2 min-h-[2.75rem] font-medium leading-snug text-zinc-100 transition group-hover:text-white">
           {p.name}
@@ -97,7 +97,7 @@ export default function ProductCard({ product: p, layout = "grid" }: { product: 
 function Price({ p }: { p: Product }) {
   return (
     <div>
-      {p.oldPrice && <div className="text-xs text-zinc-500 line-through">{money(p.oldPrice)}</div>}
+      {p.oldPrice && <div className="text-xs text-zinc-400 line-through">{money(p.oldPrice)}</div>}
       <div className={`font-display text-xl font-semibold ${p.oldPrice ? "text-volt" : "text-white"}`}>{money(p.price)}</div>
     </div>
   );

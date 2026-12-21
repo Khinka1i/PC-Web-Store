@@ -15,7 +15,7 @@ const GROUP_IMAGE = { components: HERO.components, prebuilt: HERO.prebuilt, acce
 export function Logo() {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-2.5">
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-volt text-ink shadow-[0_0_24px_-4px] shadow-volt/60">
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-volt text-ink">
         <Bolt className="h-5 w-5" />
       </span>
       <span className="font-display text-xl font-bold">
@@ -101,7 +101,7 @@ export default function Header({ products }: { products: Product[] }) {
             <input
               name="q"
               placeholder="Search products…"
-              className="w-full rounded-full border border-line bg-white/[0.04] py-2.5 pl-10 pr-4 text-sm outline-none transition placeholder:text-zinc-500 focus:border-volt/50 focus:bg-white/[0.06]"
+              className="w-full rounded-full border border-line bg-white/[0.04] py-2.5 pl-10 pr-4 text-sm outline-none transition placeholder:text-zinc-400 focus:border-volt/50 focus:bg-white/[0.06]"
             />
           </Form>
           <div className="ml-auto flex items-center gap-2 md:ml-0">

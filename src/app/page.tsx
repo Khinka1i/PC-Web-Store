@@ -6,7 +6,7 @@ import { HERO, categoryImage } from "@/lib/images";
 import { discountPct, money } from "@/lib/format";
 import ProductCard from "@/components/ProductCard";
 import AddToCartButton from "@/components/AddToCartButton";
-import { ArrowRight, Return, Shield, Truck, Wrench } from "@/components/Icons";
+import { ArrowRight, Check, Return, Shield, Truck, Wrench } from "@/components/Icons";
 
 export default async function Home() {
   const products = await getProducts();
@@ -28,15 +28,12 @@ export default async function Home() {
       <section className="mx-auto max-w-7xl px-4 pt-6">
         <div className="relative isolate overflow-hidden rounded-[2rem] border border-line">
           <Image src={HERO.main} alt="RGB gaming desk setup" fill priority sizes="100vw" className="-z-10 object-cover" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/20" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
 
           <div className="grid items-end gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_340px] lg:p-16">
             <div className="max-w-2xl animate-fade-up">
-              <span className="inline-flex items-center gap-2 rounded-full border border-volt/30 bg-volt/10 px-3 py-1 text-xs font-semibold text-volt">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-volt" /> RTX 50 &amp; RX 9000 series in stock
-              </span>
-              <h1 className="mt-6 font-display text-5xl font-bold leading-[0.95] sm:text-7xl">
+              <h1 className="font-display text-5xl font-bold leading-[0.95] sm:text-7xl">
                 Build it.
                 <br />
                 Buy it built.
@@ -55,15 +52,18 @@ export default async function Home() {
                   Explore prebuilt PCs
                 </Link>
               </div>
-              <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
+              <p className="mt-5 flex items-center gap-2 text-sm text-zinc-300">
+                <Check className="h-4 w-4 text-volt" /> RTX 50 &amp; RX 9000 series in stock
+              </p>
+              <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-6">
                 {[
                   [String(inStock.length), "Products in stock"],
                   ["24h", "Stress test per PC"],
                   [String(CATEGORIES.length), "Categories"],
                 ].map(([v, l]) => (
                   <div key={l}>
-                    <dt className="font-display text-3xl font-bold">{v}</dt>
-                    <dd className="text-xs text-zinc-400">{l}</dd>
+                    <dt className="font-display text-3xl font-bold tabular-nums">{v}</dt>
+                    <dd className="text-sm text-zinc-400">{l}</dd>
                   </div>
                 ))}
               </dl>
@@ -87,7 +87,7 @@ export default async function Home() {
                   <div className="line-clamp-1 font-medium">{topDeal.name}</div>
                   <div className="mt-1 flex items-baseline gap-2">
                     <span className="font-display text-2xl font-semibold text-volt">{money(topDeal.price)}</span>
-                    <span className="text-sm text-zinc-500 line-through">{money(topDeal.oldPrice!)}</span>
+                    <span className="text-sm text-zinc-400 line-through">{money(topDeal.oldPrice!)}</span>
                   </div>
                 </div>
               </Link>
@@ -99,19 +99,28 @@ export default async function Home() {
       {/* ───────── Brand marquee ───────── */}
       <section className="mt-10 border-y border-line py-5">
         <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]">
-          <div className="flex w-max animate-marquee gap-14 pr-14">
-            {[...brands, ...brands].map((b, i) => (
-              <span key={i} className="font-display text-xl font-semibold whitespace-nowrap text-zinc-600 transition hover:text-zinc-300">
-                {b}
-              </span>
-            ))}
+          <div className="flex w-max animate-marquee gap-14 pr-14 hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
+            {[...brands, ...brands].map((b, i) => {
+              const copy = i >= brands.length;
+              return (
+                <Link
+                  key={i}
+                  href={`/shop?brand=${encodeURIComponent(b)}`}
+                  aria-hidden={copy || undefined}
+                  tabIndex={copy ? -1 : undefined}
+                  className="whitespace-nowrap font-display text-xl font-semibold text-zinc-400 transition hover:text-white"
+                >
+                  {b}
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* ───────── Bento departments ───────── */}
       <section className="mx-auto mt-20 max-w-7xl px-4">
-        <SectionHead eyebrow="Departments" title="Everything for your setup" />
+        <SectionHead title="Everything for your setup" />
         <div className="grid gap-4 md:grid-cols-4 md:grid-rows-2 md:h-[560px]">
           <BentoTile
             href="/shop?group=prebuilt"
@@ -126,21 +135,21 @@ export default async function Home() {
           {maxDiscount > 0 ? (
             <BentoTile href="/shop?sale=1" image={HERO.build} title="Deals" text={`Up to ${maxDiscount}% off`} accent />
           ) : (
-            <BentoTile href="/shop?group=prebuilt" image={HERO.build} title="Gaming PCs" text="Built and tested for you" accent />
+            <BentoTile href="/shop?cat=gaming-pc" image={HERO.build} title="Gaming PCs" text="Built and tested for you" accent />
           )}
         </div>
       </section>
 
       {/* ───────── Category rail ───────── */}
       <section className="mx-auto mt-20 max-w-7xl px-4">
-        <SectionHead eyebrow="Categories" title="Shop by category" href="/shop" link="All products" />
-        <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2">
+        <SectionHead title="Shop by category" href="/shop" link="All products" />
+        <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-8 lg:gap-x-4 lg:gap-y-6 lg:overflow-visible lg:px-0">
           {CATEGORIES.map((c) => (
-            <Link key={c.id} href={`/shop?cat=${c.id}`} className="group w-36 shrink-0 snap-start">
+            <Link key={c.id} href={`/shop?cat=${c.id}`} className="group w-28 shrink-0 snap-start sm:w-36 lg:w-auto">
               <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-panel">
-                <Image src={categoryImage(c.id)} alt={c.name} fill sizes="144px" className="object-cover opacity-80 transition duration-500 group-hover:scale-110 group-hover:opacity-100" />
+                <Image src={categoryImage(c.id)} alt={c.name} fill sizes="(max-width: 640px) 112px, 160px" className="object-cover opacity-80 transition duration-500 group-hover:scale-110 group-hover:opacity-100" />
               </div>
-              <div className="mt-2.5 text-center text-sm font-medium text-zinc-300 group-hover:text-volt">{c.name}</div>
+              <div className="mt-2.5 text-center text-sm font-medium text-zinc-300 transition group-hover:text-volt">{c.name}</div>
             </Link>
           ))}
         </div>
@@ -171,10 +180,12 @@ export default async function Home() {
 
       {/* ───────── Featured ───────── */}
       <section className="mx-auto mt-20 max-w-7xl px-4">
-        <SectionHead eyebrow="Featured" title="Picked by our builders" href="/shop" link="Browse all" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <SectionHead title="Picked by our builders" href="/shop" link="Browse all" />
+        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 pt-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
           {featured.map((p) => (
-            <ProductCard key={p.id} product={p} />
+            <div key={p.id} className="flex w-[78%] shrink-0 snap-start sm:w-auto">
+              <ProductCard product={p} />
+            </div>
           ))}
         </div>
       </section>
@@ -188,21 +199,20 @@ export default async function Home() {
               <div className="absolute inset-0 bg-gradient-to-r from-transparent to-panel/90 max-lg:bg-gradient-to-t" />
             </div>
             <div className="p-8 sm:p-12">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-400">VoltForge spotlight</div>
-              <h2 className="mt-3 font-display text-4xl font-bold">{flagship.name}</h2>
-              <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              <h2 className="font-display text-4xl font-bold">{flagship.name}</h2>
+              <dl className="mt-8 grid gap-x-8 sm:grid-cols-2">
                 {Object.entries(flagship.specs)
                   .slice(0, 6)
                   .map(([k, v]) => (
-                    <li key={k} className="rounded-2xl border border-line bg-white/[0.02] px-4 py-3">
-                      <div className="text-xs text-zinc-500">{k}</div>
-                      <div className="font-medium">{v}</div>
-                    </li>
+                    <div key={k} className="flex items-baseline justify-between gap-4 border-t border-line py-3">
+                      <dt className="text-sm text-zinc-400">{k}</dt>
+                      <dd className="text-right font-medium">{v}</dd>
+                    </div>
                   ))}
-              </ul>
+              </dl>
               <div className="mt-8 flex flex-wrap items-center gap-5">
                 <div>
-                  {flagship.oldPrice && <div className="text-sm text-zinc-500 line-through">{money(flagship.oldPrice)}</div>}
+                  {flagship.oldPrice && <div className="text-sm text-zinc-400 line-through">{money(flagship.oldPrice)}</div>}
                   <div className="font-display text-4xl font-bold text-volt">{money(flagship.price)}</div>
                 </div>
                 <AddToCartButton id={flagship.id} variant="full" />
@@ -217,8 +227,8 @@ export default async function Home() {
 
       {/* ───────── Why us ───────── */}
       <section className="mx-auto mt-24 max-w-7xl px-4">
-        <SectionHead eyebrow="Why VoltForge" title="Built by enthusiasts, for enthusiasts" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <SectionHead title="Built by enthusiasts, for enthusiasts" />
+        <div className="grid border-y border-line sm:grid-cols-2 lg:grid-cols-4">
           {[
             [Truck, "Free fast shipping", "Free on orders over $99. Most orders ship within 24 hours."],
             [Wrench, "Hand-built PCs", "Clean cable management, tuned BIOS and a 24-hour stress test."],
@@ -227,12 +237,15 @@ export default async function Home() {
           ].map(([Icon, t, s]) => {
             const I = Icon as typeof Truck;
             return (
-              <div key={t as string} className="card p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-volt/10 text-volt">
-                  <I />
-                </span>
-                <div className="mt-5 font-display text-lg font-semibold">{t as string}</div>
-                <p className="mt-1.5 text-sm text-zinc-400">{s as string}</p>
+              <div
+                key={t as string}
+                className="flex gap-4 border-line py-6 max-sm:[&:not(:first-child)]:border-t sm:px-6 sm:[&:nth-child(even)]:border-l lg:border-l lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0 sm:max-lg:[&:nth-child(n+3)]:border-t"
+              >
+                <I className="mt-0.5 h-5 w-5 shrink-0 text-volt" />
+                <div>
+                  <div className="font-display text-lg font-semibold">{t as string}</div>
+                  <p className="mt-1 text-sm text-zinc-400">{s as string}</p>
+                </div>
               </div>
             );
           })}
@@ -242,15 +255,12 @@ export default async function Home() {
   );
 }
 
-function SectionHead({ eyebrow, title, href, link }: { eyebrow: string; title: string; href?: string; link?: string }) {
+function SectionHead({ title, href, link }: { title: string; href?: string; link?: string }) {
   return (
     <div className="mb-8 flex items-end justify-between gap-4">
-      <div>
-        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-volt">{eyebrow}</div>
-        <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">{title}</h2>
-      </div>
+      <h2 className="font-display text-3xl font-bold sm:text-4xl">{title}</h2>
       {href && (
-        <Link href={href} className="hidden items-center gap-1.5 text-sm font-medium text-zinc-300 hover:text-volt sm:flex">
+        <Link href={href} className="flex shrink-0 items-center gap-1.5 py-2 text-sm font-medium text-zinc-300 transition hover:text-volt">
           {link} <ArrowRight />
         </Link>
       )}

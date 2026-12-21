@@ -44,7 +44,7 @@ export default function Footer() {
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-2 border-t border-line py-6 text-xs text-zinc-500 sm:flex-row sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-line py-6 text-xs text-zinc-400 sm:flex-row sm:justify-between">
           <span>© 2026 VoltForge. Demo store — no real orders are placed.</span>
           <span>
             Product photography from{" "}
